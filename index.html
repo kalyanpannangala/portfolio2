@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P Kalyan | The Architect's Story</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #6366f1;
+            --bg: #000000;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden; /* Controlled by GSAP/ScrollTrigger */
+        }
+
+        .serif { font-family: 'Playfair Display', serif; }
+        
+        section {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Cinematic Film Grain Overlay */
+        .noise {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 50;
+            opacity: 0.04;
+            pointer-events: none;
+            background: url('https://media.giphy.com/media/oEI9uWU0W3X68/giphy.gif');
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, #000 120%);
+            z-index: 10;
+        }
+
+        .content-card {
+            z-index: 20;
+            max-width: 900px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        /* Ambient Animated Glows */
+        .glow-sphere {
+            position: absolute;
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Navigation Dots */
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+        }
+        .nav-dot.active {
+            background: var(--accent);
+            transform: scale(1.8);
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        /* Text Magic: Masking Reveal */
+        .mask-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+            display: inline-block;
+        }
+
+        .stagger-text { opacity: 0; transform: translateY(40px); }
+
+        #start-screen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.4;
+            z-index: 100;
+        }
+
+        /* SVG Magic Backgrounds */
+        .svg-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <div class="mb-12 relative">
+             <svg width="80" height="80" viewBox="0 0 100 100" class="animate-pulse">
+                <circle cx="50" cy="50" r="45" stroke="white" stroke-width="0.5" fill="none" opacity="0.2" />
+                <path d="M50 5 L50 95 M5 50 L95 50" stroke="white" stroke-width="0.5" opacity="0.2" />
+                <circle cx="50" cy="50" r="2" fill="white" />
+            </svg>
+        </div>
+        <h2 class="serif italic text-4xl mb-8 tracking-wide">A Journey Awaits</h2>
+        <button onclick="startJourney()" class="group relative px-10 py-4 overflow-hidden border border-white/20 rounded-full transition-all duration-700">
+            <span class="relative z-10 text-xs uppercase tracking-[0.4em] group-hover:text-black">Enter The Story</span>
+            <div class="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+        </button>
+    </div>
+
+    <!-- Right Side Navigation Dots -->
+    <div class="fixed top-1/2 right-10 -translate-y-1/2 z-[100] flex flex-col gap-6" id="dot-nav">
+        <!-- Dots injected by JS -->
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-down flex flex-col items-center gap-2">
+        <span class="text-[9px] uppercase tracking-[0.5em] opacity-50">Scroll</span>
+        <div class="w-[1px] h-12 bg-gradient-to-b from-white to-transparent opacity-20"></div>
+    </div>
+
+    <div id="main-scroll-container">
+
+        <!-- 01: THE PROLOGUE -->
+        <section id="prologue" data-title="Prologue">
+            <div class="glow-sphere" id="sphere-1"></div>
+            <div class="content-card">
+                <p class="stagger-text text-indigo-400 text-[10px] font-bold tracking-[0.6em] mb-6 uppercase">Tirupati • Chittoor</p>
+                <div class="mask-text">
+                    <h1 class="stagger-text serif text-7xl md:text-9xl mb-8 leading-tight italic">P Kalyan.</h1>
+                </div>
+                <p class="stagger-text text-white/40 text-lg md:text-2xl font-light leading-relaxed max-w-2xl mx-auto">
+                    Architecting the future at the intersection of human curiosity and <span class="text-white">artificial intelligence</span>.
+                </p>
+            </div>
+            <div class="overlay"></div>
+        </section>
+
+        <!-- 02: THE ROOTS -->
+        <section id="roots" data-title="Foundations">
+            <div class="svg-bg flex items-center justify-center">
+                <svg width="400" height="400" viewBox="0 0 100 100" class="opacity-20">
+                    <rect x="10" y="10" width="80" height="80" stroke="white" fill="none" stroke-width="0.1" />
+                    <circle cx="50" cy="50" r="30" stroke="white" fill="none" stroke-width="0.1" />
+                </svg>
+            </div>
+            <div class="content-card">
+                <h2 class="stagger-text serif text-5xl md:text-8xl mb-10 italic">The Roots.</h2>
+                <div class="stagger-text grid md:grid-cols-2 gap-12 text-left border-t border-white/10 pt-12">
+                    <div class="space-y-4">
+                        <h4 class="text-xs uppercase tracking-widest text-indigo-400 font-bold">Academic Core</h4>
+                        <p class="text-lg text-white/60">B.Tech in AI & ML &bull; 7.5 CGPA</p>
+                        <p class="text-sm text-white/30 italic">Siddartha Institute of Science and Technology</p>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-xs uppercase tracking-widest text-indigo-400 font-bold">Primary Focus</h4>
+                        <p class="text-lg text-white/60">Intelligent Systems & Modern Architectures</p>
+                        <p class="text-sm text-white/30 italic">Puttur, AP</p>
+                    </div>
+                </div>
+            </div>
+            <div class="overlay"></div>
+        </section>
+
+        <!-- 03: THE GENESIS (CSEDGE) -->
+        <section id="startup" data-title="Genesis">
+            <div class="content-card">
+                <div class="mb-8 stagger-text">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="mx-auto opacity-50">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                    </svg>
+                </div>
+                <h2 class="stagger-text serif text-6xl md:text-8xl my-6 italic">Building from Scratch.</h2>
+                <p class="stagger-text text-white/50 text-xl leading-relaxed max-w-2xl mx-auto">
+                    At <span class="text-white">CSEdge</span>, I stepped into a lead role within an early-stage startup environment. I architected internal platforms, converting raw vision into <span class="text-indigo-400">scalable systems</span>.
+                </p>
+            </div>
+            <div class="overlay"></div>
+        </section>
+
+        <!-- 04: THE EARTH (EDUNET) -->
+        <section id="earth" data-title="Sustainability">
+            <div class="absolute inset-0 grayscale opacity-30">
+                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80" class="w-full h-full object-cover" alt="Mountainscape">
+            </div>
+            <div class="content-card">
+                <h2 class="stagger-text serif text-6xl md:text-8xl mb-8">For the Soil.</h2>
+                <p class="stagger-text text-white/60 text-xl leading-relaxed max-w-xl mx-auto italic">
+                    Utilizing data for sustainability. With <span class="text-indigo-400 font-bold">Edunet Foundation</span>, I built a system analyzing soil and rainfall to empower farmers with intelligence.
+                </p>
+            </div>
+            <div class="overlay"></div>
+        </section>
+
+        <!-- 05: THE PLATFORM (SKILLNGIG) -->
+        <section id="skillngig" data-title="SkillNGig">
+            <div class="content-card">
+                <h2 class="stagger-text serif text-5xl md:text-8xl mb-6 italic">Value beyond money.</h2>
+                <p class="stagger-text text-white/50 text-xl mb-12 max-w-2xl mx-auto">
+                    I created <span class="text-white italic">SkillNGig</span>—a dual-purpose marketplace where expertise is the primary currency.
+                </p>
+                <div class="stagger-text flex justify-center gap-16 border-b border-white/10 pb-12">
+                    <div class="group">
+                        <p class="text-3xl serif group-hover:text-indigo-400 transition">Next.js</p>
+                        <p class="text-[10px] uppercase opacity-40 tracking-widest mt-2">The Framework</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl serif group-hover:text-indigo-400 transition">Firebase</p>
+                        <p class="text-[10px] uppercase opacity-40 tracking-widest mt-2">The Realtime Core</p>
+                    </div>
+                </div>
+            </div>
+            <div class="overlay"></div>
+        </section>
+
+        <!-- 06: THE TOOL (AIGENDB) -->
+        <section id="aigendb" data-title="AIGenDB">
+            <div class="content-card text-left">
+                <p class="stagger-text text-indigo-400 text-xs font-bold tracking-[0.5em] mb-4">CLI INNOVATION</p>
+                <h2 class="stagger-text serif text-6xl md:text-8xl mb-8">The Developer's <br> Secret.</h2>
+                <p class="stagger-text text-white/40 text-xl leading-relaxed mb-10 max-w-xl">
+                    Why waste hours on DB setup? I built <span class="text-white">AIGenDB</span>—an installable CLI automating cloud database deployment via AI.
+                </p>
+                <div class="stagger-text bg-white/5 border border-white/10 p-6 rounded-2xl font-mono text-lg text-indigo-300 relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-indigo-500/5 -translate-x-full group-hover:translate-x-0 transition-transform duration-700"></div>
+                    <span class="relative">npm install -g aigendb</span>
+                </div>
+            </div>
+            <div class="overlay"></div>
+        </section>
+
+        <!-- 07: THE CITIZEN (PRAJASEVA) -->
+        <section id="prajaseva" data-title="Prajaseva">
+             <div class="glow-sphere opacity-20" style="right: -20%; bottom: -10%;"></div>
+            <div class="content-card">
+                <h2 class="stagger-text serif text-7xl md:text-9xl italic mb-10">Prajaseva.</h2>
+                <p class="stagger-text text-white/50 text-2xl font-light mb-12 max-w-2xl mx-auto">
+                    Democratizing government scheme access. An AI-advisor bridging the gap between bureaucracy and the citizen.
+                </p>
+                <div class="stagger-text">
+                    <a href="https://www.prajaseva.xyz" target="_blank" class="group relative px-12 py-5 bg-white text-black rounded-full font-bold text-xs uppercase tracking-widest inline-block transition-transform hover:scale-105">
+                        Explore Prajaseva
+                    </a>
+                </div>
+            </div>
+            <div class="overlay"></div>
+        </section>
+
+        <!-- 08: THE LEADERSHIP -->
+        <section id="awards" data-title="Victories">
+            <div class="content-card">
+                <h2 class="stagger-text serif text-5xl md:text-8xl mb-12 italic">Voices & Victories.</h2>
+                <div class="stagger-text space-y-6">
+                    <div class="bg-white/5 p-10 rounded-3xl border border-white/10 hover:border-indigo-500/50 transition duration-500">
+                        <h4 class="text-indigo-400 text-xs font-bold uppercase mb-4 tracking-widest">1st Place • Startup Spark 2K25</h4>
+                        <p class="text-2xl md:text-4xl serif">NyayaSetu: Justice Enabled.</p>
+                        <p class="text-white/40 mt-4 italic">Bridging the legal gap for rural India with AI.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="p-8 border border-white/5 rounded-3xl text-left bg-black/40">
+                            <p class="text-[10px] uppercase opacity-40 mb-2 tracking-widest">Technical Lead</p>
+                            <p class="text-xl serif">MLSC Siddharth Institutions</p>
+                        </div>
+                        <div class="p-8 border border-white/5 rounded-3xl text-left bg-black/40">
+                            <p class="text-[10px] uppercase opacity-40 mb-2 tracking-widest">Organizer</p>
+                            <p class="text-xl serif">Hackfest 2K25 & 2K26</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="overlay"></div>
+        </section>
+
+        <!-- 09: EPILOGUE -->
+        <section id="epilogue" data-title="Connect">
+            <div class="content-card">
+                <h2 class="stagger-text serif text-6xl md:text-9xl mb-16 leading-tight">Join the <br> Story.</h2>
+                <div class="stagger-text flex flex-col md:flex-row justify-center items-center gap-16 text-xs uppercase tracking-[0.5em] font-medium text-white/30">
+                    <a href="mailto:kalyanpannangala@gmail.com" class="hover:text-white transition-all hover:tracking-[0.8em]">Email</a>
+                    <a href="https://linkedin.com" target="_blank" class="hover:text-white transition-all hover:tracking-[0.8em]">LinkedIn</a>
+                    <a href="https://github.com/Durgesh-Vaigandla" target="_blank" class="hover:text-white transition-all hover:tracking-[0.8em]">GitHub</a>
+                </div>
+                <div class="stagger-text mt-32">
+                    <p class="text-[10px] opacity-20 uppercase tracking-[1em]">P Kalyan &bull; MMXXVI</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Sound Engine
+        const clickSfx = new Howl({ src: ['https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'], volume: 0.1 });
+        const transitionSfx = new Howl({ src: ['https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'], volume: 0.05 });
+
+        function startJourney() {
+            gsap.to("#start-screen", { 
+                opacity: 0, 
+                duration: 1.5, 
+                ease: "power4.inOut",
+                onComplete: () => {
+                    document.getElementById("start-screen").style.display = "none";
+                    document.body.style.overflow = "auto";
+                    initAnimations();
+                }
+            });
+        }
+
+        function initAnimations() {
+            gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+            const sections = gsap.utils.toArray('section');
+            const dotContainer = document.getElementById('dot-nav');
+
+            // 1. Setup Dot Navigation
+            sections.forEach((section, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot';
+                dot.setAttribute('data-index', i);
+                dot.onclick = () => {
+                    gsap.to(window, { scrollTo: section, duration: 1.5, ease: "power4.inOut" });
+                };
+                
+                // Tooltip logic
+                const title = section.getAttribute('data-title');
+                dot.innerHTML = `<span class="absolute right-8 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-widest opacity-0 pointer-events-none transition-all group-hover:opacity-40 whitespace-nowrap">${title}</span>`;
+                dot.classList.add('group', 'relative');
+                
+                dotContainer.appendChild(dot);
+            });
+
+            const dots = document.querySelectorAll('.nav-dot');
+
+            // 2. Individual Section Content Animations
+            sections.forEach((section, i) => {
+                const staggerItems = section.querySelectorAll('.stagger-text');
+                
+                // Animate content on enter
+                ScrollTrigger.create({
+                    trigger: section,
+                    start: "top center",
+                    onEnter: () => {
+                        gsap.to(staggerItems, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 1.4,
+                            stagger: 0.15,
+                            ease: "power4.out"
+                        });
+                        updateDots(i);
+                        updateURL(section.id);
+                        if(i > 0) transitionSfx.play();
+                    },
+                    onEnterBack: () => {
+                        updateDots(i);
+                        updateURL(section.id);
+                    }
+                });
+            });
+
+            // 3. Smooth Snap Logic
+            ScrollTrigger.create({
+                snap: {
+                    snapTo: 1 / (sections.length - 1),
+                    duration: { min: 0.8, max: 1.5 },
+                    delay: 0.1,
+                    ease: "power3.inOut"
+                }
+            });
+
+            function updateDots(index) {
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === index);
+                });
+            }
+
+            function updateURL(id) {
+                history.replaceState(null, null, `#${id}`);
+            }
+
+            // 4. Parallax Sphere Movement
+            gsap.to(".glow-sphere", {
+                y: "-20%",
+                x: "10%",
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 2
+                }
+            });
+        }
+
+        // Global UI Sound Interactions
+        document.querySelectorAll('a, button, .nav-dot').forEach(el => {
+            el.addEventListener('mouseenter', () => clickSfx.play());
+        });
+
+        // Initialize with hash if exists
+        window.onload = () => {
+            if(window.location.hash) {
+                const target = document.querySelector(window.location.hash);
+                if(target) {
+                    // Hide start screen immediately if returning to a specific section
+                    // startJourney(); 
+                }
+            }
+        };
+    </script>
+</body>
+</html>
